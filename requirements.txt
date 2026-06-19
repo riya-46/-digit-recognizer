@@ -1,6 +1,6 @@
 streamlit
 torch
 torchvision
-pillow
-numpy
+Pillow
 streamlit-drawable-canvas
+numpy
