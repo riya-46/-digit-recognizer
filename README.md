@@ -4,6 +4,8 @@ DigitVision is a deep learning project that recognizes handwritten digits from 0
 
 The project covers the complete machine learning workflow: data loading, preprocessing, model training, validation, testing, model saving, model loading, image inference, and UI deployment.
 
+🔗 Live Demo: https://digitrecognize.streamlit.app/
+
 ---
 
 ## 1. Project Goal
