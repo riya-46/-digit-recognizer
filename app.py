@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import torch
 import torch.nn as nn
 
@@ -18,104 +19,64 @@ st.set_page_config(
 )
 
 # =====================================================
-# CUSTOM CSS — Dark & Light theme adaptive
+# CUSTOM CSS
 # =====================================================
 
 st.markdown("""
 <style>
 
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
 
-/* ── Root tokens ── */
 :root {
-    --font-display: 'Space Grotesk', sans-serif;
-    --font-mono: 'Space Mono', monospace;
-    --radius: 12px;
-    --radius-lg: 20px;
-    --transition: 0.2s ease;
+    --font-ui: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --radius: 8px;
+    --bg: #F6F7F9;
+    --surface: #FFFFFF;
+    --surface-muted: #EEF1F5;
+    --text: #111827;
+    --muted: #667085;
+    --border: #D8DEE8;
+    --accent: #2563EB;
+    --accent-soft: #EFF6FF;
+    --success-bg: #ECFDF3;
+    --success-text: #027A48;
+    --warn-bg: #FFFAEB;
+    --warn-text: #B54708;
+    --error-bg: #FEF3F2;
+    --error-text: #B42318;
 }
 
-/* ── Light theme ── */
-[data-testid="stAppViewContainer"],
-.stApp {
-    --bg:          #F7F8FC;
-    --bg-card:     #FFFFFF;
-    --bg-accent:   #EEF0FB;
-    --text-primary:#12131A;
-    --text-muted:  #6B7280;
-    --border:      #E2E5EF;
-    --accent:      #4F46E5;
-    --accent-soft: #EEF0FB;
-    --accent-glow: rgba(79,70,229,0.15);
-    --success:     #059669;
-    --warn:        #D97706;
-    --error:       #DC2626;
-    --info:        #2563EB;
-}
-
-/* ── Dark theme ── */
-[data-testid="stAppViewContainer"][class*="dark"],
-.stApp[class*="dark"],
-@media (prefers-color-scheme: dark) {
-    [data-testid="stAppViewContainer"],
-    .stApp {
-        --bg:          #0E0F1A;
-        --bg-card:     #16182B;
-        --bg-accent:   #1E2040;
-        --text-primary:#F0F1FF;
-        --text-muted:  #8B92B8;
-        --border:      #2A2D4A;
-        --accent:      #7C6FFF;
-        --accent-soft: #1E2040;
-        --accent-glow: rgba(124,111,255,0.2);
-        --success:     #34D399;
-        --warn:        #FBBF24;
-        --error:       #F87171;
-        --info:        #60A5FA;
-    }
-}
-
-/* ── Base ── */
 html, body, .stApp {
     background: var(--bg) !important;
-    font-family: var(--font-display) !important;
-    color: var(--text-primary) !important;
+    color: var(--text) !important;
+    font-family: var(--font-ui) !important;
 }
 
 .block-container {
-    max-width: 860px !important;
-    padding: 2rem 1.25rem 4rem !important;
-    margin: auto !important;
+    max-width: 920px !important;
+    padding: 3.75rem 1rem 3rem !important;
 }
 
-/* ── Hero header ── */
 .dv-hero {
-    text-align: center;
-    padding: 2.5rem 1rem 1.5rem;
+    padding: 1rem 0 0.75rem;
 }
 
 .dv-hero-badge {
-    display: inline-block;
-    background: var(--accent-soft);
     color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    padding: 0.3rem 0.9rem;
-    border-radius: 99px;
-    border: 1px solid var(--accent-glow);
-    margin-bottom: 1rem;
+    margin-bottom: 0.45rem;
 }
 
 .dv-hero h1 {
-    font-size: clamp(1.8rem, 5vw, 3rem);
+    color: var(--text);
+    font-size: clamp(2rem, 7vw, 3.2rem);
     font-weight: 700;
-    letter-spacing: -0.03em;
-    color: var(--text-primary);
-    margin: 0 0 0.5rem;
-    line-height: 1.15;
+    line-height: 1.05;
+    margin: 0 0 0.55rem;
 }
 
 .dv-hero h1 span {
@@ -123,190 +84,189 @@ html, body, .stApp {
 }
 
 .dv-hero p {
-    color: var(--text-muted);
+    color: var(--muted);
     font-size: 1rem;
     margin: 0;
+    max-width: 620px;
 }
 
-/* ── How it works banner ── */
 .dv-how {
-    display: flex;
-    gap: 1rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 1.25rem 1.5rem;
-    margin: 1.5rem 0 2rem;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin: 1rem 0 1.25rem;
 }
 
 .dv-step {
-    flex: 1;
-    min-width: 140px;
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
 }
 
 .dv-step-num {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 700;
+    display: inline-block;
     color: var(--accent);
     background: var(--accent-soft);
     border-radius: 6px;
-    padding: 0.2rem 0.45rem;
-    flex-shrink: 0;
-    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.18rem 0.45rem;
+    margin-bottom: 0.55rem;
 }
 
 .dv-step-text strong {
     display: block;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: 0.1rem;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 0.2rem;
 }
 
 .dv-step-text span {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    line-height: 1.4;
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.45;
 }
 
-/* ── Tips card ── */
 .dv-tips {
-    background: var(--accent-soft);
-    border: 1px solid var(--accent-glow);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 1rem 1.25rem;
-    margin: 1.25rem 0;
+    padding: 1rem;
+    margin: 1rem 0;
 }
 
 .dv-tips-title {
-    font-size: 0.78rem;
+    color: var(--text);
+    font-size: 0.9rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 0.6rem;
-    font-family: var(--font-mono);
+    margin-bottom: 0.55rem;
 }
 
 .dv-tips ul {
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.65;
     margin: 0;
-    padding-left: 1.2rem;
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    line-height: 1.7;
+    padding-left: 1.15rem;
 }
 
-/* ── Result card ── */
+.dv-canvas-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 0.25rem 0 0.65rem;
+    width: 100%;
+}
+
+.dv-canvas-hint {
+    color: var(--muted);
+    font-size: 0.78rem;
+    margin: 0 0 0.75rem;
+    text-align: center;
+}
+
+.dv-scroll-anchor {
+    display: block;
+    height: 1px;
+    scroll-margin-top: 110px;
+}
+
 .dv-result {
-    background: var(--bg-card);
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 1.5rem;
-    margin-top: 1.5rem;
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-top: 1.25rem;
 }
 
 .dv-result-header {
-    font-size: 0.72rem;
-    font-family: var(--font-mono);
+    color: var(--muted);
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: var(--text-muted);
-    margin-bottom: 1rem;
+    margin-bottom: 0.8rem;
 }
 
 .dv-big-digit {
-    font-family: var(--font-mono);
-    font-size: clamp(3.5rem, 12vw, 6rem);
-    font-weight: 700;
     color: var(--accent);
-    line-height: 1;
     display: block;
+    font-family: var(--font-mono);
+    font-size: clamp(3.5rem, 15vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1;
     text-align: center;
-    letter-spacing: -0.04em;
 }
 
 .dv-conf-badge {
     display: inline-block;
-    font-family: var(--font-mono);
-    font-size: 0.88rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
     font-weight: 700;
-    padding: 0.3rem 0.8rem;
-    border-radius: 99px;
-    margin-top: 0.5rem;
+    margin-top: 0.55rem;
+    padding: 0.32rem 0.75rem;
 }
 
-.dv-conf-high   { background: #D1FAE5; color: #065F46; }
-.dv-conf-mid    { background: #FEF3C7; color: #92400E; }
-.dv-conf-low    { background: #FEE2E2; color: #991B1B; }
+.dv-conf-high { background: var(--success-bg); color: var(--success-text); }
+.dv-conf-mid { background: var(--warn-bg); color: var(--warn-text); }
+.dv-conf-low { background: var(--error-bg); color: var(--error-text); }
 
-@media (prefers-color-scheme: dark) {
-    .dv-conf-high   { background: #064E3B; color: #6EE7B7; }
-    .dv-conf-mid    { background: #451A03; color: #FCD34D; }
-    .dv-conf-low    { background: #450A0A; color: #FCA5A5; }
-}
-
-/* ── Probability bar ── */
 .dv-bar-row {
-    display: flex;
     align-items: center;
-    gap: 0.75rem;
+    display: flex;
+    gap: 0.7rem;
     margin: 0.45rem 0;
 }
 
 .dv-bar-label {
+    color: var(--muted);
+    flex-shrink: 0;
     font-family: var(--font-mono);
     font-size: 0.85rem;
     font-weight: 700;
-    color: var(--text-muted);
-    width: 1.5rem;
     text-align: right;
-    flex-shrink: 0;
+    width: 1.5rem;
 }
 
 .dv-bar-track {
+    background: var(--surface-muted);
+    border-radius: 999px;
     flex: 1;
     height: 8px;
-    background: var(--bg-accent);
-    border-radius: 99px;
     overflow: hidden;
 }
 
 .dv-bar-fill {
-    height: 100%;
     background: var(--accent);
-    border-radius: 99px;
+    border-radius: 999px;
+    height: 100%;
     transition: width 0.4s ease;
 }
 
 .dv-bar-pct {
+    color: var(--muted);
+    flex-shrink: 0;
     font-family: var(--font-mono);
     font-size: 0.78rem;
-    color: var(--text-muted);
-    width: 3.5rem;
     text-align: right;
-    flex-shrink: 0;
+    width: 3.5rem;
 }
 
-/* ── Model info card ── */
 .dv-model-card {
-    background: var(--bg-card);
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 1.5rem;
-    margin-top: 2rem;
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-top: 1.5rem;
 }
 
 .dv-model-card h3 {
+    color: var(--text);
     font-size: 1rem;
     font-weight: 700;
     margin: 0 0 1rem;
-    color: var(--text-primary);
 }
 
 .dv-stat-grid {
@@ -316,9 +276,9 @@ html, body, .stApp {
 }
 
 .dv-stat {
-    background: var(--bg-accent);
+    background: var(--surface-muted);
     border-radius: var(--radius);
-    padding: 0.85rem 1rem;
+    padding: 0.85rem;
     text-align: center;
 }
 
@@ -331,37 +291,48 @@ html, body, .stApp {
 }
 
 .dv-stat-label {
+    color: var(--muted);
     font-size: 0.72rem;
-    color: var(--text-muted);
     margin-top: 0.2rem;
 }
 
 .dv-arch {
-    background: var(--bg-accent);
+    background: var(--surface-muted);
     border-radius: var(--radius);
-    padding: 1rem;
-    margin-top: 1rem;
+    color: var(--muted);
     font-family: var(--font-mono);
     font-size: 0.78rem;
-    color: var(--text-muted);
-    line-height: 1.8;
+    line-height: 1.75;
+    overflow-x: auto;
+    padding: 1rem;
+    margin-top: 1rem;
 }
 
-/* ── Streamlit component overrides ── */
 .stTabs [data-baseweb="tab-list"] {
-    background: var(--bg-card) !important;
+    background: var(--surface) !important;
     border-radius: var(--radius) !important;
     border: 1px solid var(--border) !important;
+    display: flex !important;
+    justify-content: space-between !important;
     padding: 4px !important;
-    gap: 4px !important;
+    gap: 0 !important;
+    width: 100% !important;
 }
 
 .stTabs [data-baseweb="tab"] {
-    border-radius: 8px !important;
-    font-family: var(--font-display) !important;
+    border-radius: 6px !important;
+    color: var(--muted) !important;
+    font-family: var(--font-ui) !important;
     font-weight: 500 !important;
     font-size: 0.9rem !important;
-    color: var(--text-muted) !important;
+}
+
+.stTabs [data-baseweb="tab"]:last-child {
+    margin-left: auto !important;
+}
+
+.stTabs [data-baseweb="tab-list"] [role="tab"]:last-of-type {
+    margin-left: auto !important;
 }
 
 .stTabs [aria-selected="true"] {
@@ -369,61 +340,78 @@ html, body, .stApp {
     color: #ffffff !important;
 }
 
+.stTabs [data-baseweb="tab-highlight"] {
+    display: none !important;
+}
+
 .stButton > button {
     background: var(--accent) !important;
-    color: #ffffff !important;
     border: none !important;
     border-radius: var(--radius) !important;
-    font-family: var(--font-display) !important;
+    color: #ffffff !important;
+    font-family: var(--font-ui) !important;
     font-weight: 600 !important;
     font-size: 0.95rem !important;
     padding: 0.65rem 1.5rem !important;
     width: 100% !important;
-    transition: opacity var(--transition) !important;
 }
 
 .stButton > button:hover {
-    opacity: 0.88 !important;
+    background: #1D4ED8 !important;
+    border: none !important;
+    color: #ffffff !important;
 }
 
 div[data-testid="stFileUploader"] {
-    background: var(--bg-card) !important;
+    background: var(--surface) !important;
     border: 2px dashed var(--border) !important;
-    border-radius: var(--radius-lg) !important;
+    border-radius: var(--radius) !important;
 }
 
 .stSpinner > div {
     border-top-color: var(--accent) !important;
 }
 
-/* ── st_canvas ghost white box fix ── */
-/* st_canvas renders a hidden white div above the actual black iframe.
-   We hide it and ensure the component wrapper has no extra height. */
 [data-testid="stCustomComponentV1"] > iframe[title="streamlit_drawable_canvas.st_canvas"] {
     display: block !important;
 }
-/* The wrapper div st_canvas injects before the iframe */
-.element-container:has(iframe[title="streamlit_drawable_canvas.st_canvas"]) {
-    line-height: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
+
+[data-testid="stCustomComponentV1"] {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
 }
-/* Rounded border directly on the iframe */
+
+.element-container:has(iframe[title="streamlit_drawable_canvas.st_canvas"]) {
+    display: flex !important;
+    justify-content: center !important;
+    line-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
 iframe[title="streamlit_drawable_canvas.st_canvas"] {
-    border-radius: 14px !important;
-    border: 3px solid var(--border) !important;
-    box-shadow: 0 4px 24px var(--accent-glow) !important;
+    background: #000000 !important;
+    border: 2px solid #111827 !important;
+    border-radius: var(--radius) !important;
     display: block !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    max-width: min(100%, 320px) !important;
     overflow: hidden !important;
 }
 
 footer { display: none !important; }
 
-/* ── Mobile tweaks ── */
-@media (max-width: 600px) {
-    .dv-how { flex-direction: column; gap: 0.75rem; }
-    .dv-stat-grid { grid-template-columns: repeat(2, 1fr); }
-    .block-container { padding: 1rem 0.75rem 3rem !important; }
+@media (max-width: 700px) {
+    .block-container { padding: 3.5rem 0.75rem 2.5rem !important; }
+    .dv-how { grid-template-columns: 1fr; }
+    .dv-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stTabs [data-baseweb="tab"] { font-size: 0.84rem !important; padding-left: 0.55rem !important; padding-right: 0.55rem !important; }
+}
+
+@media (max-width: 380px) {
+    .dv-stat-grid { grid-template-columns: 1fr; }
 }
 
 </style>
@@ -491,15 +479,15 @@ transform = transforms.Compose([
 
 def predict_digit(image, source="upload"):
     """
-    source = "canvas"  → image is white digit on black bg (matches MNIST) — no inversion
-    source = "upload"  → image may be dark digit on light bg — auto-detect & invert if needed
+    source = "canvas"  -> image is white digit on black bg (matches MNIST), no inversion
+    source = "upload"  -> image may be dark digit on light bg, auto-detect and invert if needed
     """
     img = image.convert("L")          # grayscale
 
     if source == "upload":
         import numpy as np
         arr = np.array(img)
-        # If mean brightness > 127, background is light → invert so digit is white on black
+        # If mean brightness > 127, background is light, so invert to white digit on black.
         if arr.mean() > 127:
             from PIL import ImageOps
             img = ImageOps.invert(img)
@@ -552,6 +540,58 @@ def render_result(digit, confidence, probs):
     st.markdown("</div>", unsafe_allow_html=True)
 
 
+def make_square_preview(image, size=320):
+    """Create a fixed-size preview matching the drawing canvas."""
+    preview_image = image.convert("RGB").copy()
+    preview_image.thumbnail((size, size), Image.Resampling.LANCZOS)
+
+    preview = Image.new("RGB", (size, size), "#000000")
+    x = (size - preview_image.width) // 2
+    y = (size - preview_image.height) // 2
+    preview.paste(preview_image, (x, y))
+    return preview
+
+
+def scroll_script(target_id=None):
+    target_js = f"scrollToAnchor('{target_id}', 450);" if target_id else ""
+    components.html(f"""
+    <script>
+    (function() {{
+        const doc = window.parent.document;
+
+        function scrollToAnchor(id, delay) {{
+            setTimeout(function() {{
+                const el = doc.getElementById(id);
+                if (!el) return;
+                el.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
+            }}, delay || 0);
+        }}
+
+        function bindTabs() {{
+            const tabs = Array.from(doc.querySelectorAll('[role="tab"]'));
+            tabs.forEach(function(tab) {{
+                if (tab.dataset.dvScrollBound === '1') return;
+                const label = (tab.innerText || tab.textContent || '').trim();
+                if (!label.includes('Draw') && !label.includes('Upload')) return;
+
+                tab.dataset.dvScrollBound = '1';
+                tab.addEventListener('click', function() {{
+                    const target = label.includes('Upload') ? 'upload-section' : 'canvas-section';
+                    scrollToAnchor(target, 500);
+                }}, true);
+            }});
+        }}
+
+        bindTabs();
+        setTimeout(bindTabs, 300);
+        setTimeout(bindTabs, 900);
+        setTimeout(bindTabs, 1600);
+        {target_js}
+    }})();
+    </script>
+    """, height=0)
+
+
 # =====================================================
 # HERO
 # =====================================================
@@ -597,17 +637,9 @@ st.divider()
 # TABS
 # =====================================================
 
-tab1, tab2 = st.tabs(["✏️  Draw a Digit", "📤  Upload Image"])
+tab1, tab2 = st.tabs(["Draw a Digit", "Upload Image"])
 
-# ─── AUTO-SCROLL JS ────────────────────────────────
-st.markdown("""
-<script>
-function scrollToId(id) {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-</script>
-""", unsafe_allow_html=True)
+scroll_script()
 
 
 # ─── TAB 1 : DRAW ───────────────────────────────────
@@ -615,7 +647,7 @@ with tab1:
 
     st.markdown("""
     <div class="dv-tips">
-        <div class="dv-tips-title">✦ Tips for best results</div>
+        <div class="dv-tips-title">Tips for best results</div>
         <ul>
             <li>Draw the digit <strong>large and centered</strong> on the black canvas.</li>
             <li>Use a single, thick, continuous stroke — no sketchy thin lines.</li>
@@ -623,77 +655,29 @@ with tab1:
             <li>Clear and redraw if the shape looks too small or off-center.</li>
         </ul>
     </div>
-    <div id="canvas-section"></div>
+    <div id="canvas-section" class="dv-scroll-anchor"></div>
     """, unsafe_allow_html=True)
 
-    st.markdown("""
-    <style>
-    /* Hide the white ghost div that st_canvas renders above the actual canvas */
-    [data-testid="stCanvas"] > div:first-child {
-        display: none !important;
-    }
-    .dv-canvas-outer {
-        width: 300px;
-        height: 300px;
-        margin: 0 auto 0.5rem;
-        border: 3px solid var(--border);
-        border-radius: 14px;
-        overflow: hidden;
-        box-shadow: 0 4px 24px var(--accent-glow);
-        line-height: 0;
-        background: black;
-    }
-    /* The iframe st_canvas injects — force it to fill exactly */
-    .dv-canvas-outer iframe,
-    .dv-canvas-outer > div,
-    .dv-canvas-outer > div > div,
-    .dv-canvas-outer > div > div > iframe {
-        width: 300px !important;
-        height: 300px !important;
-        min-height: 300px !important;
-        border: none !important;
-        display: block !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: black !important;
-    }
-    /* Kill any extra whitespace Streamlit adds around the component */
-    .dv-canvas-outer .element-container,
-    .dv-canvas-outer .stComponent {
-        margin: 0 !important;
-        padding: 0 !important;
-        line-height: 0 !important;
-    }
-    .dv-canvas-hint {
-        font-size: 0.72rem;
-        color: var(--text-muted);
-        text-align: center;
-        font-family: var(--font-mono);
-        margin-bottom: 0.5rem;
-    }
-    </style>
-    """, unsafe_allow_html=True)
+    st.markdown('<div class="dv-canvas-wrap">', unsafe_allow_html=True)
+    canvas_key = f"canvas_{st.session_state.get('canvas_key', 0)}"
+    canvas_result = st_canvas(
+        fill_color="black",
+        stroke_width=18,
+        stroke_color="white",
+        background_color="black",
+        width=320,
+        height=320,
+        drawing_mode="freedraw",
+        key=canvas_key
+    )
+    st.markdown('</div>', unsafe_allow_html=True)
+    st.markdown('<div class="dv-canvas-hint">Use the canvas toolbar to undo, redo, or delete strokes.</div>', unsafe_allow_html=True)
 
-    col_l, col_c, col_r = st.columns([1, 2, 1])
-    with col_c:
-        canvas_key = f"canvas_{st.session_state.get('canvas_key', 0)}"
-        canvas_result = st_canvas(
-            fill_color="black",
-            stroke_width=16,
-            stroke_color="white",
-            background_color="black",
-            width=300,
-            height=300,
-            drawing_mode="freedraw",
-            key=canvas_key
-        )
-        st.markdown('<div class="dv-canvas-hint">↩ Undo &nbsp;·&nbsp; ↪ Redo &nbsp;·&nbsp; 🗑 Delete — toolbar inside canvas</div>', unsafe_allow_html=True)
-
-        col_btn1, col_btn2 = st.columns(2)
-        with col_btn1:
-            predict_btn = st.button("🔍  Predict", key="predict_draw", use_container_width=True)
-        with col_btn2:
-            reset_btn = st.button("🔄  Reset", key="reset_draw", use_container_width=True)
+    col_btn1, col_btn2 = st.columns(2)
+    with col_btn1:
+        predict_btn = st.button("Predict", key="predict_draw", use_container_width=True)
+    with col_btn2:
+        reset_btn = st.button("Reset", key="reset_draw", use_container_width=True)
 
     if reset_btn:
         st.session_state["draw_result"] = None
@@ -703,37 +687,26 @@ with tab1:
     if predict_btn:
         if canvas_result.image_data is not None and canvas_result.image_data.max() > 0:
             image = Image.fromarray(canvas_result.image_data.astype("uint8"))
-            with st.spinner("Running inference…"):
+            with st.spinner("Running inference..."):
                 digit, confidence, probs = predict_digit(image, source="canvas")
             st.session_state["draw_result"] = (digit, confidence, probs)
         else:
             st.warning("Draw a digit on the canvas first.")
 
     if st.session_state.get("draw_result"):
-        st.markdown('<div id="draw-result-anchor"></div>', unsafe_allow_html=True)
+        st.markdown('<div id="draw-result-anchor" class="dv-scroll-anchor"></div>', unsafe_allow_html=True)
         digit, confidence, probs = st.session_state["draw_result"]
         render_result(digit, confidence, probs)
-        # Auto-scroll to result
-        st.markdown("""
-        <script>
-            window.addEventListener('load', function() {
-                const el = document.getElementById('draw-result-anchor');
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
-            setTimeout(function() {
-                const el = document.getElementById('draw-result-anchor');
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 400);
-        </script>
-        """, unsafe_allow_html=True)
+        scroll_script("draw-result-anchor")
 
 
 # ─── TAB 2 : UPLOAD ─────────────────────────────────
 with tab2:
 
     st.markdown("""
+    <div id="upload-section" class="dv-scroll-anchor"></div>
     <div class="dv-tips">
-        <div class="dv-tips-title">✦ What images work best</div>
+        <div class="dv-tips-title">What images work best</div>
         <ul>
             <li><strong>High contrast</strong> — dark digit on a light background (or inverted).</li>
             <li><strong>Single digit per image</strong> — the model predicts one digit at a time.</li>
@@ -747,49 +720,52 @@ with tab2:
     st.markdown("""
     <style>
     .dv-upload-box {
-        background: var(--bg-card);
+        background: var(--surface);
         border: 2px dashed var(--border);
-        border-radius: var(--radius-lg);
+        border-radius: var(--radius);
         padding: 1.5rem;
         text-align: center;
         transition: border-color 0.2s;
     }
     .dv-upload-box:hover { border-color: var(--accent); }
+    [data-testid="stImage"] {
+        align-items: center;
+        display: flex;
+        flex-direction: column;
+    }
     .dv-preview-img img {
-        border-radius: 12px !important;
+        background: #000000 !important;
         border: 2px solid var(--border) !important;
-        max-height: 280px;
+        border-radius: var(--radius) !important;
+        height: 320px !important;
         object-fit: contain;
-        width: 100%;
+        width: 320px !important;
     }
     </style>
     """, unsafe_allow_html=True)
 
     upload_key = f"uploader_tab2_{st.session_state.get('upload_key', 0)}"
 
-    col_l, col_c, col_r = st.columns([1, 2, 1])
-    with col_c:
-        uploaded_file = st.file_uploader(
-            "Drop image here or click to browse",
-            type=["png", "jpg", "jpeg"],
-            key=upload_key,
-            label_visibility="collapsed"
-        )
+    uploaded_file = st.file_uploader(
+        "Drop image here or click to browse",
+        type=["png", "jpg", "jpeg"],
+        key=upload_key,
+        label_visibility="collapsed"
+    )
 
     if uploaded_file:
         image = Image.open(uploaded_file)
+        preview_image = make_square_preview(image)
 
-        col_l2, col_c2, col_r2 = st.columns([1, 2, 1])
-        with col_c2:
-            st.markdown('<div class="dv-preview-img">', unsafe_allow_html=True)
-            st.image(image, caption="Uploaded image", use_column_width=True)
-            st.markdown('</div>', unsafe_allow_html=True)
+        st.markdown('<div class="dv-preview-img">', unsafe_allow_html=True)
+        st.image(preview_image, caption="Uploaded image", width=320)
+        st.markdown('</div>', unsafe_allow_html=True)
 
-            col_p, col_rst = st.columns(2)
-            with col_p:
-                predict_btn2 = st.button("🔍  Predict", key="predict_upload", use_container_width=True)
-            with col_rst:
-                reset_btn2 = st.button("🔄  Reset", key="reset_upload", use_container_width=True)
+        col_p, col_rst = st.columns(2)
+        with col_p:
+            predict_btn2 = st.button("Predict", key="predict_upload", use_container_width=True)
+        with col_rst:
+            reset_btn2 = st.button("Reset", key="reset_upload", use_container_width=True)
 
         if reset_btn2:
             st.session_state["upload_result"] = None
@@ -797,22 +773,15 @@ with tab2:
             st.rerun()
 
         if predict_btn2:
-            with st.spinner("Running inference…"):
+            with st.spinner("Running inference..."):
                 digit, confidence, probs = predict_digit(image, source="upload")
             st.session_state["upload_result"] = (digit, confidence, probs)
 
         if st.session_state.get("upload_result"):
-            st.markdown('<div id="upload-result-anchor"></div>', unsafe_allow_html=True)
+            st.markdown('<div id="upload-result-anchor" class="dv-scroll-anchor"></div>', unsafe_allow_html=True)
             digit, confidence, probs = st.session_state["upload_result"]
             render_result(digit, confidence, probs)
-            st.markdown("""
-            <script>
-                setTimeout(function() {
-                    const el = document.getElementById('upload-result-anchor');
-                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 400);
-            </script>
-            """, unsafe_allow_html=True)
+            scroll_script("upload-result-anchor")
 
     elif st.session_state.get("upload_result"):
         # Reset was clicked — clear result too
@@ -861,7 +830,7 @@ Input (1×28×28)
     </div>
 </div>
 
-<div style="text-align:center; margin-top:2rem; font-size:0.78rem; color:var(--text-muted); font-family:var(--font-mono);">
+<div style="text-align:center; margin-top:2rem; font-size:0.78rem; color:var(--muted); font-family:var(--font-mono);">
     Built with Streamlit · PyTorch · MNIST
 </div>
 """, unsafe_allow_html=True)
